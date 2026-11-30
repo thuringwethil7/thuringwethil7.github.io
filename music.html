@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -18,33 +17,28 @@ body {
     color: #888888;
     font-family: Georgia, serif;
     height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
     overflow: hidden;
     cursor: none;
 }
 
-/* Main button */
+/* Main buttons (positioned randomly by script) */
 
 .landscape-button {
-    position: relative;
+    position: absolute;
+    top: 0;
+    left: 0;
     display: inline-block;
     padding: 22px 40px;
     color: rgb(65, 65, 65);
     text-decoration: none;
     font-size: 24px;
     letter-spacing: 2px;
+    white-space: nowrap;
     transition: color 0.15s linear;
     cursor: none;
 }
 
-/* Keyboard accessibility */
 
-.landscape-button:focus {
-    outline: 1px dotted white;
-    outline-offset: 5px;
-}
 
 /* Snowflake cursor */
 
@@ -103,14 +97,70 @@ body {
     Imaginary Landscapes, No. 5
 </a>
 
+<a href="433.html" class="landscape-button" id="fourThirtyThreeButton">
+    listen (or don't)
+</a>
+
+<a href="teaching.html" class="landscape-button" id="teachingButton">
+    Teaching
+</a>
+
 <div class="snowflake-cursor" id="snowCursor">❄</div>
 
 <script>
 
-// Snowflake cursor
-
 var cursor = document.getElementById("snowCursor");
-var button = document.getElementById("landscapeButton");
+var buttons = document.querySelectorAll(".landscape-button");
+
+// Randomly place every button on screen, avoiding overlap
+
+function placeButtons() {
+
+    var placed = [];
+    var margin = 10;
+
+    buttons.forEach(function(button) {
+
+        var w = button.offsetWidth;
+        var h = button.offsetHeight;
+
+        var maxX = Math.max(0, window.innerWidth - w);
+        var maxY = Math.max(0, window.innerHeight - h);
+
+        var x, y;
+
+        // Try up to 200 times to find a spot that doesn't overlap
+
+        for (var attempt = 0; attempt < 200; attempt++) {
+
+            x = Math.random() * maxX;
+            y = Math.random() * maxY;
+
+            var overlaps = placed.some(function(p) {
+                return x < p.x + p.w + margin &&
+                       x + w + margin > p.x &&
+                       y < p.y + p.h + margin &&
+                       y + h + margin > p.y;
+            });
+
+            if (!overlaps) {
+                break;
+            }
+        }
+
+        button.style.left = x + "px";
+        button.style.top = y + "px";
+
+        placed.push({ x: x, y: y, w: w, h: h });
+
+    });
+}
+
+placeButtons();
+
+window.addEventListener("resize", placeButtons);
+
+// Snowflake cursor
 
 document.addEventListener("mousemove", function(event) {
 
@@ -161,28 +211,32 @@ document.addEventListener("mousemove", function(event) {
         }, 2000);
     }
 
-    // Button text gets whiter as cursor approaches
+       // Button text gets whiter as cursor approaches (full white when on it)
 
-    var rect = button.getBoundingClientRect();
+    buttons.forEach(function(button) {
 
-    var centerX = rect.left + rect.width / 2;
-    var centerY = rect.top + rect.height / 2;
+        var rect = button.getBoundingClientRect();
 
-    var distanceX = x - centerX;
-    var distanceY = y - centerY;
+        // Distance from the cursor to the nearest edge of the button
+        // (0 when the cursor is inside it)
 
-    var distance = Math.sqrt(
-        distanceX * distanceX +
-        distanceY * distanceY
-    );
+        var distanceX = Math.max(rect.left - x, 0, x - rect.right);
+        var distanceY = Math.max(rect.top - y, 0, y - rect.bottom);
 
-    var proximity = Math.max(0, 1 - distance / 300);
+        var distance = Math.sqrt(
+            distanceX * distanceX +
+            distanceY * distanceY
+        );
 
-    var brightness = Math.round(65 + proximity * 100);
+        var proximity = Math.max(0, 1 - distance / 300);
 
-    button.style.color =
-        "rgb(" + brightness + "," +
-        brightness + "," + brightness + ")";
+        var brightness = Math.round(65 + proximity * 190);
+
+        button.style.color =
+            "rgb(" + brightness + "," +
+            brightness + "," + brightness + ")";
+
+    });
 
 });
 
