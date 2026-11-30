@@ -1,0 +1,278 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Imaginary Landscapes</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 60px 30px;
+    background-color: #000000;
+    color: #ffffff;
+    font-family: Georgia, serif;
+    cursor: none;
+}
+
+/* Main content */
+
+.container {
+    max-width: 950px;
+    margin: 0 auto;
+}
+
+h1 {
+    font-size: 32px;
+    font-weight: normal;
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+}
+
+.description {
+    font-size: 17px;
+    line-height: 1.9;
+    color: #cccccc;
+    max-width: 750px;
+    margin-bottom: 30px;
+}
+
+/* Single video */
+
+.single-video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: none;
+    display: block;
+    margin-bottom: 50px;
+}
+
+/* Three-video horizontal layout */
+
+.videos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 25px;
+    margin-bottom: 60px;
+}
+
+.video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: none;
+}
+
+/* Return link */
+
+.back-link {
+    display: inline-block;
+    color: #888888;
+    text-decoration: none;
+    font-size: 15px;
+    letter-spacing: 1px;
+    padding: 12px 0;
+    cursor: none;
+}
+
+.back-link:hover {
+    color: #ffffff;
+}
+
+/* Snowflake cursor */
+
+.snowflake-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    font-size: 36px;
+    color: white;
+    pointer-events: none;
+    z-index: 10000;
+    transform: translate(-50%, -50%);
+}
+
+/* Snowflake trail */
+
+.snow-trail {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    color: #ffffff;
+    transform-origin: center;
+    font-size: 36px;
+    animation: snowFade 1.2s ease-out forwards;
+}
+
+@keyframes snowFade {
+    0% {
+        opacity: 0.8;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0) translateY(25px);
+    }
+}
+
+/* Hide custom cursor on touch devices */
+
+@media (pointer: coarse) {
+    body {
+        cursor: auto;
+    }
+
+    .snowflake-cursor,
+    .snow-trail {
+        display: none;
+    }
+}
+
+/* Stack videos on narrow screens */
+
+@media (max-width: 650px) {
+    .videos {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Imaginary Landscape, No. 5</h1>
+
+    <div class="description">
+
+        <p>
+        Imaginary Landscape No. 5 was written in 1952 by John Cage for forty-two tape recordings over 8 tracks. 
+        The score is a graph, with each square representing 3" of tape.
+        </p>
+
+        <p>
+		These realizations were created in 2025 and use videos from my TikTok algorhythm. 
+        </p>
+
+    </div>
+
+  <!-- THREE VIDEOS SIDE BY SIDE: TIKTOK REALIZATIONS -->
+
+    <div class="videos">
+
+        <iframe class="video"
+            src="https://www.youtube.com/embed/udDTNb7LXRI?si=kzL0T-TvNPRAo557&amp;controls=0"
+            title="Imaginary Algorhythmic Landscape 1"
+            allowfullscreen>
+        </iframe>
+		
+
+        <iframe class="video"
+            src="https://www.youtube.com/embed/a1hTfK_AVMk?si=7adnhpWUhujbY1Ie&amp;controls=0"
+            title="Imaginary Algorhythmic Landscape 2"
+            allowfullscreen>
+        </iframe>
+		
+		
+        <iframe class="video"
+            src="https://www.youtube.com/embed/8O4cEk38zKY?si=eerezjOpwj7wGnj3&amp;controls=0"
+            title="Imaginary Algorhythmic Landscape 3"
+            allowfullscreen>
+        </iframe>
+
+    </div>
+
+    <div class="description">
+
+        <p>
+        This realization uses the top 42 songs from my iPod in 2009.
+        </p>
+
+    </div>
+	
+	 <!-- LARGE VIDEO: 2009 IPOD REALIZATION -->
+
+    <iframe class="single-video"
+    src="https://www.youtube.com/embed/cWUclyaINYo?controls=0"
+    title="Imaginary Landscape No. 5"
+    referrerpolicy="strict-origin-when-cross-origin"
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+    allowfullscreen>
+    </iframe>
+   
+
+    <a href="index.html" class="back-link">
+        ← Return
+    </a>
+
+</div>
+
+<div class="snowflake-cursor" id="snowCursor">❄</div>
+
+<script>
+
+// Snowflake cursor
+
+var cursor = document.getElementById("snowCursor");
+
+document.addEventListener("mousemove", function(event) {
+
+    var x = event.clientX;
+    var y = event.clientY;
+
+    // Move main snowflake
+
+    cursor.style.left = x + "px";
+    cursor.style.top = y + "px";
+
+    // Create randomized trailing snowflakes
+
+    if (Math.random() > 0.45) {
+
+        var snow = document.createElement("div");
+
+        snow.className = "snow-trail";
+        snow.innerHTML = "❄";
+
+        // Random position around the cursor
+
+        var offsetX = (Math.random() - 0.5) * 50;
+        var offsetY = (Math.random() - 0.5) * 50;
+
+        snow.style.left = (x + offsetX) + "px";
+        snow.style.top = (y + offsetY) + "px";
+
+        // Random size
+
+        snow.style.fontSize = (12 + Math.random() * 24) + "px";
+
+        // Random rotation
+
+        snow.style.transform = "rotate(" + (Math.random() * 360) + "deg)";
+
+        // Random animation duration
+
+        var duration = 0.8 + Math.random() * 1.2;
+        snow.style.animationDuration = duration + "s";
+
+        document.body.appendChild(snow);
+
+        setTimeout(function() {
+            if (snow.parentNode) {
+                snow.parentNode.removeChild(snow);
+            }
+        }, 2000);
+    }
+
+});
+
+</script>
+
+</body>
+</html>
