@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>listen (or don't)</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 60px 30px;
+    background-color: #000000;
+    color: #ffffff;
+    font-family: Georgia, serif;
+    cursor: none;
+}
+
+/* Main content */
+
+.container {
+    max-width: 950px;
+    margin: 0 auto;
+}
+
+h1 {
+    font-size: 32px;
+    font-weight: normal;
+    letter-spacing: 2px;
+    margin-bottom: 40px;
+}
+
+.description {
+    font-size: 17px;
+    line-height: 1.9;
+    color: #cccccc;
+    max-width: 750px;
+    margin-bottom: 30px;
+}
+
+/* 18 videos, 3 per row */
+
+.videos {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-top: 25px;
+    margin-bottom: 60px;
+}
+
+.video {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: none;
+    display: block;
+}
+
+/* Empty slot (no link yet) */
+
+.video-placeholder {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 1px solid #222222;
+}
+
+/* Return link */
+
+.back-link {
+    display: inline-block;
+    color: #888888;
+    text-decoration: none;
+    font-size: 15px;
+    letter-spacing: 1px;
+    padding: 12px 0;
+    cursor: none;
+}
+
+.back-link:hover {
+    color: #ffffff;
+}
+
+/* Snowflake cursor */
+
+.snowflake-cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    font-size: 36px;
+    color: white;
+    pointer-events: none;
+    z-index: 10000;
+    transform: translate(-50%, -50%);
+}
+
+/* Snowflake trail */
+
+.snow-trail {
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    color: #ffffff;
+    transform-origin: center;
+    font-size: 36px;
+    animation: snowFade 1.2s ease-out forwards;
+}
+
+@keyframes snowFade {
+    0% {
+        opacity: 0.8;
+        transform: scale(1);
+    }
+    100% {
+        opacity: 0;
+        transform: scale(0) translateY(25px);
+    }
+}
+
+/* Hide custom cursor on touch devices */
+
+@media (pointer: coarse) {
+    body {
+        cursor: auto;
+    }
+
+    .snowflake-cursor,
+    .snow-trail {
+        display: none;
+    }
+}
+
+/* Stack videos on narrow screens */
+
+@media (max-width: 650px) {
+    .videos {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>listen (or don't)</h1>
+
+    <div class="description">
+
+        <p>
+        4'33" was composed by John Cage in 1952 and is his famous "silent" work.
+        </p>
+
+        <div style="height: 60px;"></div>
+
+        <p>
+        listen (or don't) is 18 chronological performances of 4'33" at different locations across Massachusetts, cataloguing "silence" starting at sunrise, and ending at sunset.
+        </p>
+
+    </div>
+
+    <!-- 18 VIDEOS, 3 PER ROW (filled in by the script below) -->
+
+    <div class="videos" id="videoGrid"></div>
+
+    <a href="index.html" class="back-link">
+        ← Return
+    </a>
+
+</div>
+
+<div class="snowflake-cursor" id="snowCursor">❄</div>
+
+<script>
+
+
+
+var links = [
+    "https://youtu.be/MFgx83xHF0w",   // 1
+    "https://youtu.be/lWPkbDiUtBY",   // 2
+    "https://youtu.be/exStNufCbsI",   // 3
+
+    "https://youtu.be/fFOhfhubxmU",   // 4
+    "https://youtu.be/PG5dh_xnRLU",   // 5
+    "https://youtu.be/S-dNPqIX6eI",   // 6
+
+    "https://youtu.be/9CV_dGQgn1M",   // 7
+    "https://youtu.be/IDO-hRs6pSU",   // 8
+    "https://youtu.be/UpIVHt-gRcA",   // 9
+
+    "https://youtu.be/_fWylHIi_64",   // 10
+    "https://youtu.be/l4yYNe_0KT8",   // 11
+    "https://youtu.be/F4WdHNuDnZo",   // 12
+
+    "https://youtu.be/KeJItznDGz4",   // 13
+    "https://youtu.be/wgaIt9c325o",   // 14
+    "https://youtu.be/dIwO2nN42SY",   // 15
+
+    "https://youtu.be/nEgl6-lmYm0",   // 16
+    "https://youtu.be/xZ-E-Ex4-uI",   // 17
+    "https://youtu.be/HHIy9J8XG_o"    // 18
+];
+
+// Pull the video ID out of whatever link format was pasted
+
+function getVideoId(link) {
+
+    link = link.trim();
+
+    if (!link) {
+        return "";
+    }
+
+    // Already a bare 11-character ID
+
+    if (/^[A-Za-z0-9_-]{11}$/.test(link)) {
+        return link;
+    }
+
+    var match = link.match(
+        /(?:v=|youtu\.be\/|\/embed\/|\/shorts\/|\/live\/)([A-Za-z0-9_-]{11})/
+    );
+
+    return match ? match[1] : "";
+}
+
+// Build the grid
+
+var grid = document.getElementById("videoGrid");
+
+links.forEach(function(link, index) {
+
+    var id = getVideoId(link);
+    var el;
+
+    if (id) {
+        el = document.createElement("iframe");
+        el.className = "video";
+        el.src = "https://www.youtube.com/embed/" + id + "?controls=0";
+        el.title = "listen (or don't) " + (index + 1);
+        el.setAttribute("referrerpolicy", "strict-origin-when-cross-origin");
+        el.setAttribute("allow", "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share");
+        el.setAttribute("allowfullscreen", "");
+    } else {
+        el = document.createElement("div");
+        el.className = "video-placeholder";
+    }
+
+    grid.appendChild(el);
+});
+
+// Snowflake cursor
+
+var cursor = document.getElementById("snowCursor");
+
+document.addEventListener("mousemove", function(event) {
+
+    var x = event.clientX;
+    var y = event.clientY;
+
+    // Move main snowflake
+
+    cursor.style.left = x + "px";
+    cursor.style.top = y + "px";
+
+    // Create randomized trailing snowflakes
+
+    if (Math.random() > 0.45) {
+
+        var snow = document.createElement("div");
+
+        snow.className = "snow-trail";
+        snow.innerHTML = "❄";
+
+        // Random position around the cursor
+
+        var offsetX = (Math.random() - 0.5) * 50;
+        var offsetY = (Math.random() - 0.5) * 50;
+
+        snow.style.left = (x + offsetX) + "px";
+        snow.style.top = (y + offsetY) + "px";
+
+        // Random size
+
+        snow.style.fontSize = (12 + Math.random() * 24) + "px";
+
+        // Random rotation
+
+        snow.style.transform = "rotate(" + (Math.random() * 360) + "deg)";
+
+        // Random animation duration
+
+        var duration = 0.8 + Math.random() * 1.2;
+        snow.style.animationDuration = duration + "s";
+
+        document.body.appendChild(snow);
+
+        setTimeout(function() {
+            if (snow.parentNode) {
+                snow.parentNode.removeChild(snow);
+            }
+        }, 2000);
+    }
+
+});
+
+</script>
+
+</body>
+</html>
